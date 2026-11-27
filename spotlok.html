@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spotlok</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, confident marketplace — sticker culture, but trustworthy about money
+   IDEA: a sheet of die-cut stickers; the seal that shows VOID when peeled
+   PICTURE: a big laptop with rentable spots, one corner peeled showing VOID
+   COLOUR and TYPE: ink black, sticker yellow, VOID red; Rubik 800 + Inter
+   LAYOUT: nav, hero poster band, then working views routed on the hash */
+:root{color-scheme:light dark;--bg:light-dark(#fffdf6,#121010);--ink:light-dark(#16130f,#f6f1e6);--soft:light-dark(#6b6358,#b4ab9c);--card:light-dark(#ffffff,#1d1a17);--line:light-dark(#e7e0d2,#34302a);--y:#ffd23f;--r:#ff4d2e;--g:#1f9d55;--panel:light-dark(#fff6d6,#2a2414)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.logo{font-family:Rubik,system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}h2{font-size:clamp(26px,3vw,34px);font-weight:800}h3{font-size:19px;font-weight:700}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg)}
+nav .wrap{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:10px max(5vw,16px)}
+.logo{font-size:24px;font-weight:800;display:flex;align-items:center;gap:8px;margin:0 auto 0 0;color:var(--bg);text-decoration:none}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--y);display:inline-block;transform:rotate(-8deg);box-shadow:3px 3px 0 var(--r)}
+nav a.nl{color:var(--bg);text-decoration:none;font-weight:600;padding:10px 4px;border-bottom:3px solid transparent}
+nav a.nl.on{border-color:var(--y)}
+.hero{background:var(--y);color:#16130f}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center}
+.hero p{font-size:18px;max-width:34em}
+.btn{font:600 16px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:12px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.alt{background:transparent;color:var(--ink)}.btn.warn{background:var(--r);border-color:var(--r);color:#fff}
+.hero .btn{border-color:#16130f;background:#16130f;color:#fffdf6}.hero .btn.alt{background:transparent;color:#16130f}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.spot:focus-visible{outline:3px solid var(--r);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card svg{width:100%;height:140px;display:block}
+.muted{color:var(--soft)}.small{font-size:14px}
+.price{font:800 24px Rubik,sans-serif;white-space:nowrap}
+.chip{font:600 14px Inter,sans-serif;min-height:40px;padding:8px 14px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px}
+.rules .card b{display:block;font:700 18px Rubik,sans-serif;margin-bottom:4px}
+.void-tag{display:inline-block;background:var(--r);color:#fff;font:800 12px Rubik,sans-serif;padding:2px 8px;border-radius:6px;letter-spacing:.04em}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input,select{font:16px Inter,sans-serif;width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.map svg,.card.map svg{width:100%;height:min(300px,60vw);display:block}
+.spot{cursor:pointer}.spot rect,.spot ellipse{fill:light-dark(#fff3c4,#3a3218);stroke:#c9a400;stroke-width:2;stroke-dasharray:6 4}
+.spot.on rect,.spot.on ellipse{fill:var(--y);stroke:var(--ink);stroke-dasharray:none}
+.spot text{font:600 12px Inter,sans-serif;fill:#16130f;pointer-events:none}
+.outline{fill:light-dark(#efe9dc,#2b2722);stroke:var(--ink);stroke-width:3}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+.steps span{padding:6px 12px;border-radius:99px;background:var(--line);font-size:14px;font-weight:600}
+.steps span.done{background:var(--g);color:#fff}.steps span.bad{background:var(--r);color:#fff}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.scans{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:120px;margin-top:8px}
+.scans i{display:block;background:var(--ink);border-radius:4px 4px 0 0;min-height:3px}.scans i.gap{background:var(--r)}
+.check{background:var(--panel);border:2px solid var(--ink);border-radius:18px;padding:18px}
+.code{font:800 34px Rubik,sans-serif;letter-spacing:.12em}
+.timer{font:800 28px Rubik,sans-serif;white-space:nowrap}
+.log{font-size:14px;max-height:220px;overflow:auto;padding-left:18px}
+.sticker{width:180px;aspect-ratio:1;border-radius:20px;background:var(--y);color:#16130f;padding:12px;display:grid;gap:6px;align-content:center;justify-items:center;text-align:center;transform:rotate(-3deg);box-shadow:4px 4px 0 var(--ink);position:relative;overflow:hidden}
+.sticker.void::after{content:"VOID VOID VOID VOID VOID VOID VOID VOID VOID";position:absolute;inset:0;color:var(--r);font:800 22px Rubik,sans-serif;line-height:1.5;word-spacing:6px;opacity:.85;padding:6px;background:rgba(255,255,255,.35)}
+.qr{width:64px;height:64px;display:grid;grid-template-columns:repeat(8,1fr);background:#fff;padding:3px}
+.qr i{display:block}.qr i.k{background:#16130f}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal.on{display:flex}.modal .card{max-width:460px;width:100%;max-height:92vh;overflow:auto}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none;z-index:10;max-width:90vw}
+.toast.on{opacity:1}
+.hide{display:none!important}
+.peel{transform-origin:100% 0;animation:peel 2.4s ease-in-out infinite alternate}
+@keyframes peel{from{transform:scale(1)}to{transform:scale(1.15)}}
+@media(prefers-reduced-motion:reduce){.peel{animation:none}}
+.h-hero{background:var(--ink);color:var(--bg);overflow:hidden}
+.h-hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+.h-title{font-size:clamp(42px,6.4vw,76px);font-weight:800;margin-bottom:.3em}
+.h-hl{background:var(--y);color:#16130f;padding:0 .14em;border-radius:12px;display:inline-block;transform:rotate(-2deg);box-shadow:5px 5px 0 var(--r)}
+.h-sub{font-size:18px;max-width:32em;opacity:.85;margin:0 0 26px}
+.h-paths{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.h-path{display:grid;gap:6px;padding:18px;border-radius:18px;background:var(--y);color:#16130f;text-decoration:none;transition:transform .2s}
+.h-path.dark{background:transparent;color:var(--bg);border:2px solid color-mix(in srgb,var(--bg) 35%,transparent)}
+.h-path:hover{transform:translateY(-3px)}.h-path:focus-visible{outline:3px solid var(--r);outline-offset:3px}
+.h-path b{font:800 20px Rubik,sans-serif}.h-path span{font-size:15px;opacity:.85}.h-path em{font-style:normal;font-weight:600;margin-top:4px}
+.h-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.h-tile{background:color-mix(in srgb,var(--bg) 7%,var(--ink));border-radius:22px;padding:12px;position:relative}
+.h-tile:nth-child(odd){transform:translateY(18px)}
+.h-tile svg{width:100%;height:auto;display:block}
+.h-tile .outline{fill:#2b2722;stroke:#fffdf6;stroke-width:2.5}
+.h-tile small{position:absolute;left:14px;bottom:10px;font:600 13px Inter;color:var(--bg);opacity:.75}
+.h-facts{background:var(--y);color:#16130f}
+.h-facts .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:22px max(5vw,16px)}
+.h-facts b{display:block;font:800 clamp(26px,3vw,36px) Rubik,sans-serif;white-space:nowrap}.h-facts span{font-size:15px}
+.h-how{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:10px}
+.h-col{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
+.h-steps{list-style:none;padding:0;margin:0;counter-reset:s;display:grid;gap:14px}
+.h-steps li{counter-increment:s;padding-left:48px;position:relative}
+.h-steps li::before{content:counter(s);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:10px;background:var(--y);color:#16130f;font:800 17px Rubik,Arial,sans-serif;display:grid;place-items:center;transform:rotate(-6deg)}
+.h-trust{background:var(--panel)}
+.h-trust-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:36px;align-items:start}
+.h-lead{font-size:18px;max-width:34em}
+.h-compare{display:flex;flex-wrap:wrap;gap:28px;margin-top:20px}
+.h-compare figure{margin:0;display:grid;gap:14px;justify-items:center}.h-compare figcaption{font-size:15px}
+.rules.one{grid-template-columns:minmax(0,1fr);gap:10px}
+.h-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:14px 0}
+.h-cat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-decoration:none;color:var(--ink);text-align:center;font-weight:600}
+.h-cat:hover{border-color:var(--ink)}.h-cat svg{width:100%;height:90px;display:block;margin-bottom:6px}
+.h-end{background:var(--y);color:#16130f}.h-end .btn{border-color:#16130f;background:#16130f;color:#fffdf6}.h-end .btn.alt{background:transparent;color:#16130f}
+@media(max-width:900px){.h-hero .wrap,.h-trust-grid{grid-template-columns:minmax(0,1fr)}.h-tiles{max-width:520px}}
+@media(max-width:600px){.h-paths,.h-how{grid-template-columns:minmax(0,1fr)}.h-facts .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.h-tile:nth-child(odd){transform:none}}
+@media(prefers-reduced-motion:reduce){.h-path{transition:none}}
+.stephead{display:flex;align-items:center;gap:10px;margin:26px 0 12px}
+.stephead span{width:32px;height:32px;border-radius:10px;background:var(--y);color:#16130f;display:grid;place-items:center;font-size:16px;transform:rotate(-6deg);flex:none}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.item{font:600 14px Inter,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 8px;cursor:pointer;display:grid;gap:4px;justify-items:center;min-height:44px}
+.item svg{width:100%;height:64px}.item:hover{border-color:var(--soft)}
+.item.on{border-color:var(--ink);background:var(--panel);box-shadow:3px 3px 0 var(--ink)}
+.item:focus-visible,.spotbtn:focus-visible{outline:3px solid var(--r);outline-offset:2px}
+.pickwrap{align-items:start}
+.spotlist{display:grid;gap:10px}
+.spotbtn{font:15px Inter,sans-serif;text-align:left;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer;display:grid;gap:4px;min-height:64px}
+.spotbtn.on{border-color:var(--ink);background:var(--y);color:#16130f;box-shadow:3px 3px 0 var(--ink)}
+.sb-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.sb-top b{font:700 17px Rubik,Arial,sans-serif}
+.vis{font-weight:600}.v-High{color:var(--g)}.spotbtn.on .vis{color:#16130f}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.slot{margin:0;display:grid;gap:4px;justify-items:center;text-align:center;padding:14px;border:2px dashed var(--soft);border-radius:16px;background:var(--card);cursor:pointer;font-weight:400}
+.slot.has{border-style:solid;border-color:var(--g)}.slot:focus-within{outline:3px solid var(--r);outline-offset:2px}
+.slot img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
+.slot .plus{width:100%;aspect-ratio:4/3;border-radius:10px;background:var(--panel);display:grid;place-items:center;font:800 40px Rubik,Arial,sans-serif;color:var(--soft)}
+.pstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:8px}.pstrip img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+.cmp{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:6px 0 18px}.cmp figure{margin:0;width:120px}.cmp img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:2px solid var(--line)}
+.ok{color:var(--g)}.no{color:var(--r)}
+@media(max-width:760px){.hero .wrap,.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="#home"><i></i>Spotlok</a>
+  <a class="nl" href="#browse">Browse spots</a>
+  <a class="nl" href="#sell">Sell a spot</a>
+  <a class="nl" href="#deals">My deals</a>
+  <a class="nl" href="#verify">How it's verified</a>
+</div></nav>
+
+<main>
+<section id="v-home">
+  <div class="band h-hero"><div class="wrap">
+    <div class="h-copy">
+      <h1 class="h-title">Your stuff is <span class="h-hl">ad space.</span></h1>
+      <p class="h-sub">Businesses rent a spot on your laptop, phone, shoes or hoodie. You get a sealed sticker, keep it on, and get paid every time you pass a surprise check.</p>
+      <div class="h-paths">
+        <a class="h-path" href="#sell"><b>I want to earn</b><span>List a spot on something you own and keep 85% of every deal.</span><em>List a spot →</em></a>
+        <a class="h-path dark" href="#browse"><b>I want to advertise</b><span>Put your website or business on real stuff, seen by real people.</span><em>Browse spots →</em></a>
+      </div>
+    </div>
+    <div class="h-tiles" id="heroTiles" aria-hidden="true"></div>
+  </div></div>
+
+  <div class="h-facts"><div class="wrap">
+    <div><b>85%</b><span>goes to the seller</span></div>
+    <div><b>20%</b><span>paid when the sticker goes on</span></div>
+    <div><b>10 min</b><span>to answer a surprise check</span></div>
+    <div><b>VOID</b><span>shows forever if it's peeled</span></div>
+  </div></div>
+
+  <div class="band"><div class="wrap">
+    <h2>How it works</h2>
+    <div class="h-how">
+      <div class="h-col"><h3>If you're selling a spot</h3>
+        <ol class="h-steps"><li><b>List it.</b> Pick the item and tap where the sticker goes. We suggest a price.</li>
+        <li><b>Stick it on.</b> When someone books, we mail you a sealed sticker with its own ID and QR code.</li>
+        <li><b>Prove it, get paid.</b> Answer surprise photo checks in the app. Each one you pass unlocks more pay.</li></ol></div>
+      <div class="h-col"><h3>If you're advertising</h3>
+        <ol class="h-steps"><li><b>Pick spots.</b> Filter by item, city, and where it gets seen: school, the gym, on stream.</li>
+        <li><b>Pay once.</b> Spotlok holds the money, so the seller never gets it all upfront.</li>
+        <li><b>Watch it work.</b> See every proof photo, the uptime score and daily QR scans. Unpaid money comes back if anything goes wrong.</li></ol></div>
+    </div>
+  </div></div>
+
+  <div class="band h-trust"><div class="wrap">
+    <div class="h-trust-grid">
+      <div>
+        <h2>Peel it off, and everyone can tell.</h2>
+        <p class="h-lead">Peeling it off between checks and sticking it back doesn't work. The sticker shows it was removed, and the checks catch the rest.</p>
+        <div class="h-compare">
+          <figure><div class="sticker"><b style="font:800 20px Rubik,Arial,sans-serif">Snag</b><div class="qr" id="qrA"></div><span class="small">SL-7K2P · Ad</span></div><figcaption><b style="color:var(--g)">Stuck on once</b> · passes</figcaption></figure>
+          <figure><div class="sticker void"><b style="font:800 20px Rubik,Arial,sans-serif">Snag</b><div class="qr" id="qrB"></div><span class="small">SL-7K2P · Ad</span></div><figcaption><b style="color:var(--r)">Peeled and re-stuck</b> · strike</figcaption></figure>
+        </div>
+      </div>
+      <div class="rules one" id="rulesList"></div>
+    </div>
+  </div></div>
+
+  <div class="band"><div class="wrap">
+    <h2>What you can sell a spot on</h2>
+    <div class="h-cats" id="catRow"></div>
+    <p class="small muted">Only items you own. No school or work devices, and the sticker never covers vents, ports, cameras or screens.</p>
+  </div></div>
+
+  <div class="band h-end"><div class="wrap">
+    <h2>Got a laptop? You've got ad space.</h2>
+    <div class="row"><a class="btn" href="#sell">List your first spot</a><a class="btn alt" href="#verify">How verification works</a></div>
+  </div></div>
+</section>
+
+<section id="v-browse" class="band hide"><div class="wrap">
+  <h2>Open ad spots</h2>
+  <p class="muted">Pick a spot, upload your logo and link, and pay. Your money is held until the sticker is verified as on.</p>
+  <div class="row" id="filters" style="margin:14px 0 20px"></div>
+  <div class="grid" id="listings"></div>
+  <p class="small muted" style="margin-top:18px">Sample listings for the demo. Payments here are simulated.</p>
+</div></section>
+
+<section id="v-sell" class="band hide"><div class="wrap">
+  <h2>List a spot on something you own</h2>
+  <form id="sellForm">
+    <input type="hidden" id="sCat" value="laptop">
+    <h3 class="stephead"><span>1</span>What are you listing?</h3>
+    <div class="items" id="sItems" role="radiogroup" aria-label="Item"></div>
+    <h3 class="stephead"><span>2</span>Where does the sticker go?</h3>
+    <div class="two pickwrap">
+      <div class="map card"><svg id="sMap" viewBox="0 0 400 300"></svg><p class="small muted" style="margin:6px 0 0">Tap a spot here or pick from the list.</p></div>
+      <div id="sSpots" class="spotlist" role="radiogroup" aria-label="Sticker spot"></div>
+    </div>
+    <h3 class="stephead"><span>3</span>Photos of your item</h3>
+    <p class="muted" style="margin:-4px 0 12px;max-width:46em">These prove the item is real. Every check-in photo is compared to them, so a sticker on a wall, a box or a different laptop won't pass.</p>
+    <div class="photos" id="sPhotos"></div>
+    <h3 class="stephead"><span>4</span>A few details</h3>
+    <div class="two">
+      <div>
+        <label for="sName">Your display name</label><input id="sName" required maxlength="30" placeholder="e.g. Alyre">
+        <label for="sTitle">Describe the item</label><input id="sTitle" required maxlength="50" placeholder="e.g. Silver 15-inch laptop">
+        <label for="sCity">City</label><input id="sCity" required maxlength="40" placeholder="e.g. Boston">
+      </div>
+      <div>
+        <label for="sSeen">Where is it seen most?</label>
+        <select id="sSeen"><option>School or college, daily</option><option>Coffee shops and libraries</option><option>On camera (streams, videos)</option><option>Gym or sports</option><option>Commuting, train or bus</option><option>Driving around town</option></select>
+        <label for="sPrice">Price per month (USD)</label><input id="sPrice" type="number" min="3" max="500" required>
+        <p class="small muted" id="sHint"></p>
+      </div>
+    </div>
+    <p class="small"><input type="checkbox" id="sOwn" required style="width:auto;min-height:0"> I own this item, it isn't a school or work device, and the sticker won't cover vents, ports, cameras, screens or lights.</p>
+    <button class="btn" type="submit">Publish listing</button>
+  </form>
+</div></section>
+
+<section id="v-deals" class="band hide"><div class="wrap">
+  <h2>My deals</h2>
+  <div id="noDeals" class="card"><p>No deals yet. <a href="#browse">Book a spot</a> to see how verification works from both sides.</p></div>
+  <div class="row" id="dealTabs" style="margin-bottom:16px"></div>
+  <div id="deal"></div>
+</div></section>
+
+<section id="v-verify" class="band hide"><div class="wrap">
+  <h2>How verification works</h2>
+  <div class="two">
+    <div class="card"><h3>For sellers</h3><ol>
+      <li>When you list, you upload 3 photos of the item: the whole thing, the spot, and something unique about it.</li>
+      <li>Spotlok mails you a sealed sticker. Its ID only works for this one deal.</li>
+      <li>Put it on and take your first proof photo in the app. You get 20% of the deal right away.</li>
+      <li>A few times a week you get a surprise check-in. Open the app within 10 minutes and photograph the whole item with the sticker on it, showing the code and hand sign. It's matched against your listing photos, so it has to be the same item.</li>
+      <li>Each check you pass unlocks the next chunk of pay. Miss two and the deal ends, and the rest goes back to the advertiser.</li></ol></div>
+    <div class="card"><h3>For advertisers</h3><ol>
+      <li>You pay once. Spotlok holds it, so the seller never gets it all upfront.</li>
+      <li>You see every check-in photo, the sticker's uptime score and daily QR scans.</li>
+      <li>If the sticker shows VOID, checks are missed or scans stop, you get the unpaid part back automatically.</li>
+      <li>Spotlok keeps 15% for printing, shipping and review.</li></ol></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Allowed and not allowed</h3>
+    <p><b>Items:</b> laptops, phone cases, tablets, headphones, shoes, shirts and hoodies, hats, backpacks, water bottles and cars. All must be owned by the seller.</p>
+    <p><b>Ads:</b> real businesses, websites, apps and creators. No scams, vapes, alcohol, gambling, adult content or political ads. Links are checked before printing.</p>
+    <p><b>Every sticker</b> carries a small "Ad" mark, since paid ads need to be disclosed, and uses removable adhesive that won't damage the item.</p></div>
+</div></section>
+</main>
+
+<div class="modal" id="bookModal"><div class="card">
+  <h3 id="bTitle">Book this spot</h3>
+  <form id="bookForm">
+    <label for="bBiz">Business or website name</label><input id="bBiz" required maxlength="24" placeholder="e.g. Snag Deals">
+    <label for="bUrl">Link the QR code opens</label><input id="bUrl" required type="url" placeholder="https://">
+    <label for="bMonths">How long</label><select id="bMonths"><option value="1">1 month</option><option value="3">3 months</option><option value="6">6 months</option></select>
+    <p id="bTotal" class="price" style="margin:14px 0 4px"></p>
+    <p class="small muted">Held by Spotlok and released to the seller in pieces. Demo payment, no card needed.</p>
+    <div class="row"><button class="btn" type="submit">Pay and hold</button><button class="btn alt" type="button" id="bCancel">Cancel</button></div>
+  </form>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+n.toFixed(2);
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)};
+const rid=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
+
+const RULES=[
+ ['Seal that shows VOID','Stickers are printed on tamper-evident security film. Peeling it leaves a VOID pattern and it never sticks cleanly again, so a re-stuck sticker fails its next photo.'],
+ ['Surprise check-ins, 10 minutes','Check-ins come at random times, with no schedule to plan around. Someone peeling it off every few hours will eventually get caught without it.'],
+ ['Live code and hand sign','Each photo has to show a fresh code and a hand sign on screen, and it can only be taken in the app. Old photos and screenshots don\'t pass.'],
+ ['Paid in pieces','Sellers get 20% when the sticker goes on, then a chunk per check passed. Cheating costs more than it could ever earn.'],
+ ['Same item, every time','Sellers upload photos of the item when they list it. Every check-in photo is matched against them, so a sticker on a wall, a box or a different device fails.'],
+ ['QR scans as a second witness','Every sticker has its own QR code. If scans suddenly stop for days, the deal is flagged for review even if the photos look fine.']
+];
+$('#rulesList').innerHTML=RULES.map(([b,t],i)=>`<div class="card"><b>${i===0?'<span class="void-tag">VOID</span> ':''}${b}</b>${t}</div>`).join('');
+
+/* product shapes and their spots (x,y,w,h in a 400x300 box) */
+const CATS={
+ laptop:{n:'Laptop',base:12,draw:'<rect class="outline" x="50" y="30" width="300" height="200" rx="18"/><path class="outline" d="M20 236h360l-22 40H42z"/>',
+  spots:{'Lid center':[140,85,120,80,3,'4 × 3 in'],'Lid corner':[70,50,70,45,1.4,'2 × 1.5 in'],'Lid bottom edge':[260,175,75,40,1.2,'2.5 × 1.5 in']}},
+ phone:{n:'Phone case',base:8,draw:'<rect class="outline" x="130" y="15" width="140" height="270" rx="26"/><rect x="150" y="32" width="44" height="44" rx="12" fill="#16130f" opacity=".7"/>',
+  spots:{'Case back middle':[150,110,100,80,2.2,'2.5 × 2 in'],'Case bottom':[160,215,80,45,1.2,'2 × 1 in']}},
+ tablet:{n:'Tablet',base:10,draw:'<rect class="outline" x="80" y="20" width="240" height="262" rx="22"/><circle cx="110" cy="48" r="10" fill="#16130f" opacity=".7"/>',
+  spots:{'Back center':[140,100,120,100,2.4,'3.5 × 3 in'],'Back corner':[230,215,70,48,1.2,'2 × 1.5 in']}},
+ headphones:{n:'Headphones',base:8,draw:'<path class="outline" style="fill:none" d="M95 200v-60a105 105 0 0 1 210 0v60"/><rect class="outline" x="60" y="170" width="72" height="105" rx="26"/><rect class="outline" x="268" y="170" width="72" height="105" rx="26"/>',
+  spots:{'Left ear cup':[70,198,52,50,1.6,'1.5 in round'],'Right ear cup':[278,198,52,50,1.6,'1.5 in round'],'Headband':[160,30,80,32,1.1,'2 × 1 in']}},
+ shoes:{n:'Shoes',base:7,draw:'<path class="outline" d="M40 200c10-70 60-110 120-110 40 0 60 40 110 55 50 15 90 20 95 55v30H40z"/>',
+  spots:{'Side panel':[170,160,110,55,2,'3 × 1.5 in'],'Heel':[50,150,60,45,1,'1.5 × 1 in']}},
+ shirt:{n:'Shirt or hoodie',base:10,draw:'<path class="outline" d="M140 20l-90 40 30 70 30-15v170h180V115l30 15 30-70-90-40c-10 25-30 35-60 35s-50-10-60-35z"/>',
+  spots:{'Chest':[155,90,90,60,2,'3 × 2 in'],'Lower front':[150,190,100,60,1.6,'4 × 3 in'],'Sleeve':[60,60,50,40,1,'2 × 1.5 in']}},
+ cap:{n:'Hat or cap',base:7,draw:'<path class="outline" d="M85 200c0-90 50-150 125-150s125 60 125 150z"/><path class="outline" d="M55 198h310c12 0 10 30-8 34-95 16-200 16-294 0-18-4-20-34-8-34z"/>',
+  spots:{'Front panel':[160,110,100,60,2.2,'2.5 × 1.5 in'],'Side panel':[268,140,52,40,1,'1.5 × 1 in']}},
+ backpack:{n:'Backpack',base:9,draw:'<path class="outline" style="fill:none" d="M170 50c0-30 60-30 60 0"/><rect class="outline" x="100" y="48" width="200" height="242" rx="40"/><rect class="outline" x="128" y="172" width="144" height="102" rx="20"/>',
+  spots:{'Front pocket':[150,192,100,60,2.2,'3 × 2 in'],'Top flap':[150,80,100,50,1.6,'3 × 1.5 in']}},
+ bottle:{n:'Water bottle',base:5,draw:'<rect class="outline" x="165" y="10" width="70" height="40" rx="10"/><rect class="outline" x="140" y="45" width="120" height="245" rx="30"/>',
+  spots:{'Front':[155,120,90,90,1.5,'3 × 3 in']}},
+ car:{n:'Car',base:20,draw:'<path class="outline" d="M95 115l30-75h150l30 75z"/><rect class="outline" x="40" y="112" width="320" height="130" rx="28"/><rect x="70" y="240" width="50" height="34" rx="8" fill="#16130f"/><rect x="280" y="240" width="50" height="34" rx="8" fill="#16130f"/>',
+  spots:{'Rear window':[140,58,120,45,3,'8 × 3 in decal'],'Bumper':[125,190,150,36,2.4,'10 × 3 in magnet'],'Side of trunk':[55,135,60,40,1.2,'3 × 2 in']}}
+};
+const vis=m=>m>=2?'High':m>=1.4?'Medium':'Low';
+const bestSpot=c=>Object.entries(CATS[c].spots).sort((a,b)=>b[1][4]-a[1][4])[0][0];
+const spotSvg=(cat,spot,interactive)=>{const c=CATS[cat];return c.draw+Object.entries(c.spots).map(([k,[x,y,w,h]])=>{
+  if(!interactive&&k!==spot)return '';
+  return `<g class="spot${k===spot?' on':''}" data-spot="${esc(k)}" ${interactive?'tabindex="0" role="button"':''}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10"/><text x="${x+w/2}" y="${y+h/2+4}" text-anchor="middle">${esc(k)}</text></g>`}).join('')};
+
+/* state */
+let S={listings:[
+ {id:'L1',cat:'laptop',spot:'Lid center',title:'Silver 15-inch laptop',name:'Maya R.',city:'Boston',seen:'School or college, daily',price:36,trust:96},
+ {id:'L2',cat:'phone',spot:'Case back middle',title:'Clear phone case',name:'Devon',city:'Miami',seen:'Commuting, train or bus',price:18,trust:91},
+ {id:'L3',cat:'laptop',spot:'Lid corner',title:'Gaming laptop (on stream)',name:'NightOwlTV',city:'Austin',seen:'On camera (streams, videos)',price:28,trust:88},
+ {id:'L4',cat:'shirt',spot:'Chest',title:'Black gym hoodie',name:'Chris P.',city:'Chicago',seen:'Gym or sports',price:20,trust:93},
+ {id:'L5',cat:'backpack',spot:'Front pocket',title:'Gray school backpack',name:'Lena',city:'San Diego',seen:'School or college, daily',price:20,trust:85},
+ {id:'L7',cat:'car',spot:'Rear window',title:'White hatchback',name:'Jordan K.',city:'Atlanta',seen:'Commuting, train or bus',price:55,trust:94},
+ {id:'L8',cat:'headphones',spot:'Left ear cup',title:'Over-ear headphones',name:'Priya',city:'Seattle',seen:'Coffee shops and libraries',price:12,trust:90},
+ {id:'L6',cat:'bottle',spot:'Front',title:'32 oz bottle',name:'Sam T.',city:'Denver',seen:'School or college, daily',price:9,trust:97}
+],deals:[],cur:null};
+try{const saved=JSON.parse(localStorage.getItem('spotlok'));if(saved&&saved.listings)S=saved}catch(e){}
+S.listings=S.listings.filter(l=>CATS[l.cat]&&CATS[l.cat].spots[l.spot]);
+const save=()=>{try{localStorage.setItem('spotlok',JSON.stringify(S));return true}catch(e){return false}};
+
+/* browse */
+let filt='all';
+const renderBrowse=()=>{
+  $('#filters').innerHTML=['all',...Object.keys(CATS)].map(k=>`<button class="chip${filt===k?' on':''}" data-f="${k}">${k==='all'?'Everything':CATS[k].n}</button>`).join('');
+  const ls=S.listings.filter(l=>filt==='all'||l.cat===filt);
+  $('#listings').innerHTML=ls.length?ls.map(l=>{const taken=S.deals.some(d=>d.lid===l.id&&d.status!=='ended');return `<div class="card">
+    ${l.photos?`<div class="pstrip">${l.photos.map(u=>`<img src="${u}" alt="">`).join('')}</div>`:''}<svg viewBox="0 0 400 300">${spotSvg(l.cat,l.spot,false)}</svg>
+    <h3>${esc(l.title)}</h3>
+    <p class="small muted" style="margin:0 0 8px">${esc(l.spot)} · ${esc(l.city)} · ${esc(l.seen)}<br>Seller ${esc(l.name)} · trust ${l.trust}% · ${l.photos?'<b style="color:var(--g)">item photos on file</b>':'sample, no photos'}</p>
+    <div class="row" style="justify-content:space-between"><span class="price">$${l.price}<span class="small muted">/mo</span></span>
+    ${taken?'<span class="chip">Booked</span>':`<button class="btn" data-book="${l.id}">Book spot</button>`}</div></div>`}).join(''):'<p class="muted">No spots in this category yet.</p>';
+};
+$('#filters').addEventListener('click',e=>{const f=e.target.dataset.f;if(f){filt=f;renderBrowse()}});
+let booking=null;
+const updTotal=()=>{if(!booking)return;$('#bTotal').textContent=money(booking.price*+$('#bMonths').value)+' total'};
+$('#listings').addEventListener('click',e=>{const id=e.target.dataset.book;if(!id)return;booking=S.listings.find(l=>l.id===id);
+  $('#bTitle').textContent='Book: '+booking.title+' — '+booking.spot;updTotal();$('#bookModal').classList.add('on');$('#bBiz').focus()});
+$('#bMonths').addEventListener('change',updTotal);
+$('#bCancel').addEventListener('click',()=>$('#bookModal').classList.remove('on'));
+$('#bookForm').addEventListener('submit',e=>{e.preventDefault();const m=+$('#bMonths').value,total=booking.price*m;
+  const d={id:'SL-'+rid(),lid:booking.id,biz:$('#bBiz').value.trim(),url:$('#bUrl').value.trim(),months:m,total,
+    sellerCut:total*.85,released:0,refunded:0,checksTotal:m*8,checksPassed:0,strikes:0,seal:'intact',status:'shipped',
+    pending:null,scans:[],day:0,log:[]};
+  d.log.unshift('Payment of '+money(total)+' held by Spotlok. Sticker '+d.id+' printed and mailed.');
+  S.deals.push(d);S.cur=d.id;save();$('#bookModal').classList.remove('on');e.target.reset();location.hash='deals';toast('Spot booked. Money is held until proof.')});
+
+/* photos: shrink and fingerprint (16x16 average hash + colour histogram) */
+const loadImg=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{ok(i);URL.revokeObjectURL(u)};i.onerror=no;i.src=u});
+const processPhoto=async f=>{const img=await loadImg(f);const c=document.createElement('canvas'),k=Math.min(1,320/Math.max(img.width,img.height));
+  c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
+  const url=c.toDataURL('image/jpeg',.7);const t=document.createElement('canvas');t.width=t.height=16;const tx=t.getContext('2d');tx.drawImage(img,0,0,16,16);
+  const px=tx.getImageData(0,0,16,16).data,g=[],hist=new Array(64).fill(0);
+  for(let i=0;i<px.length;i+=4){g.push(px[i]*.3+px[i+1]*.59+px[i+2]*.11);hist[(px[i]>>6)*16+(px[i+1]>>6)*4+(px[i+2]>>6)]++}
+  const avg=g.reduce((a,b)=>a+b,0)/g.length;return {url,fp:{h:g.map(v=>v>avg?1:0).join(''),hist}}};
+const similar=(a,b)=>{let d=0;for(let i=0;i<256;i++)if(a.h[i]!==b.h[i])d++;let inter=0;for(let i=0;i<64;i++)inter+=Math.min(a.hist[i],b.hist[i]);return .5*(1-d/256)+.5*inter/256};
+const SLOTS=[['Whole item','The full item, front or back'],['Close-up of the spot','Where the sticker will go'],['Something unique','A scratch, other stickers, a case design']];
+let sPh=[null,null,null];
+const renderPhotos=()=>{$('#sPhotos').innerHTML=SLOTS.map(([t,d],i)=>`<label class="slot${sPh[i]?' has':''}">
+  ${sPh[i]?`<img src="${sPh[i].url}" alt="${t}">`:'<span class="plus">+</span>'}<b>${t}</b><span class="small muted">${sPh[i]?'Tap to retake':d}</span>
+  <input type="file" accept="image/*" capture="environment" data-slot="${i}" class="hide"></label>`).join('')};
+$('#sPhotos').addEventListener('change',async e=>{const i=+e.target.dataset.slot,f=e.target.files[0];if(!f)return;
+  try{sPh[i]=await processPhoto(f);renderPhotos()}catch(err){toast('That file could not be read as a photo.')}});
+renderPhotos();
+
+/* sell */
+let sSpot=bestSpot('laptop');
+const renderItems=()=>{const c=$('#sCat').value;$('#sItems').innerHTML=Object.entries(CATS).map(([k,v])=>`<button type="button" class="item${k===c?' on':''}" role="radio" aria-checked="${k===c}" data-item="${k}"><svg viewBox="0 0 400 300">${v.draw}</svg>${v.n}</button>`).join('')};
+const renderMap=()=>{const c=$('#sCat').value;if(!CATS[c].spots[sSpot])sSpot=bestSpot(c);
+  renderItems();$('#sMap').innerHTML=spotSvg(c,sSpot,true);
+  $('#sSpots').innerHTML=Object.entries(CATS[c].spots).map(([k,s])=>{const v=vis(s[4]);return `<button type="button" class="spotbtn${k===sSpot?' on':''}" role="radio" aria-checked="${k===sSpot}" data-spot="${esc(k)}">
+    <span class="sb-top"><b>${esc(k)}</b><span class="price small">$${Math.round(CATS[c].base*s[4])}/mo</span></span>
+    <span class="small">${s[5]} · <span class="vis v-${v}">${v} visibility</span></span></button>`}).join('');
+  const sug=Math.round(CATS[c].base*CATS[c].spots[sSpot][4]);
+  $('#sHint').textContent='Suggested for the '+sSpot.toLowerCase()+': about $'+sug+'/mo. You keep 85%.';
+  if(!$('#sPrice').value||$('#sPrice')._auto){$('#sPrice').value=sug;$('#sPrice')._auto=true}};
+$('#sPrice').addEventListener('input',()=>$('#sPrice')._auto=false);
+$('#sItems').addEventListener('click',e=>{const b=e.target.closest('.item');if(b){$('#sCat').value=b.dataset.item;sSpot=null;$('#sPrice')._auto=true;renderMap()}});
+const pick=e=>{const g=e.target.closest('[data-spot]');if(g){sSpot=g.dataset.spot;$('#sPrice')._auto=true;renderMap()}};
+$('#sMap').addEventListener('click',pick);$('#sSpots').addEventListener('click',pick);
+$('#sMap').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}});
+$('#sellForm').addEventListener('submit',e=>{e.preventDefault();
+  if(sPh.some(p=>!p)){toast('Add all 3 photos of your item first.');$('#sPhotos').scrollIntoView({block:'center'});return}
+  S.listings.unshift({id:'L'+Date.now(),cat:$('#sCat').value,spot:sSpot,title:$('#sTitle').value.trim(),name:$('#sName').value.trim(),
+    city:$('#sCity').value.trim(),seen:$('#sSeen').value,price:Math.max(3,+$('#sPrice').value),trust:100,
+    photos:sPh.map(p=>p.url),fps:sPh.map(p=>p.fp)});
+  if(!save()){S.listings.shift();toast('Browser storage is full. Remove an old listing and try again.');return}
+  sPh=[null,null,null];renderPhotos();e.target.reset();$('#sCat').value='laptop';sSpot=null;filt='all';location.hash='browse';toast('Listing published.')});
+
+/* deals */
+const GEST=['hold up 2 fingers','thumbs up','show an open palm','make a peace sign','point at the sticker'];
+const qr=id=>{let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;let out='';for(let i=0;i<64;i++){h=(h*1103515245+12345)>>>0;const r=i>>3,c=i&7,corner=(r<3&&c<3)||(r<3&&c>4)||(r>4&&c<3);out+=`<i class="${corner?((r===1&&c===1)||(r===1&&c===6)||(r===6&&c===1)?'':'k'):(h>>16)&1?'k':''}"></i>`}return out};
+const chunk=d=>d.sellerCut*.8/d.checksTotal;
+const addScans=(d,n)=>{for(let i=0;i<n;i++){const base=d.seal==='void'||d.status!=='active'?0:3+Math.random()*9|0;d.scans.push(base);if(d.scans.length>14)d.scans.shift()}};
+const endDeal=(d,why)=>{d.status='ended';const left=d.total-d.released/.85-d.refunded;d.refunded+=Math.max(0,left);d.pending=null;d.log.unshift(why+' Deal ended. '+money(Math.max(0,left))+' returned to the advertiser.')};
+const strike=(d,why)=>{d.strikes++;d.log.unshift('Strike '+d.strikes+'/2: '+why);if(d.strikes>=2)endDeal(d,'Two strikes.')};
+
+let tick=null;
+const renderDeals=()=>{
+  $('#noDeals').classList.toggle('hide',S.deals.length>0);
+  $('#dealTabs').innerHTML=S.deals.map(d=>`<button class="chip${d.id===S.cur?' on':''}" data-d="${d.id}">${esc(d.biz)} · ${d.id}</button>`).join('');
+  const d=S.deals.find(x=>x.id===S.cur)||S.deals[S.deals.length-1];if(!d){$('#deal').innerHTML='';return}
+  S.cur=d.id;const l=S.listings.find(x=>x.id===d.lid)||{title:'Item',spot:'',cat:'laptop'};
+  const st=[['Sticker mailed',true],['On and verified',d.status!=='shipped'],[d.status==='ended'?'Ended':'Active',d.status==='active'||d.status==='ended']];
+  const okN=d.checksPassed+(d.status!=='shipped'?1:0),up=okN+d.strikes?Math.round(100*okN/(okN+d.strikes)):100;
+  const relPct=100*d.released/d.sellerCut,refPct=100*d.refunded/d.total;
+  const mx=Math.max(10,...d.scans);
+  const p=d.pending;
+  $('#deal').innerHTML=`<div class="two">
+   <div>
+    <div class="row" style="gap:20px;align-items:flex-start">
+      <div class="sticker${d.seal==='void'?' void':''}"><b style="font:800 20px Rubik,Arial,sans-serif">${esc(d.biz)}</b><div class="qr">${qr(d.id)}</div><span class="small">${d.id} · Ad</span></div>
+      <div style="flex:1 1 200px"><h3>${esc(l.title)}</h3><p class="small muted" style="margin:0">${esc(l.spot)} · ${d.months} mo · QR opens <a href="${esc(d.url)}">${esc(d.url)}</a></p>
+      <p class="small" style="margin:8px 0 0">Seal: ${d.seal==='void'?'<span class="void-tag">VOID — tampered</span>':'<b style="color:var(--g)">intact</b>'} · Uptime score <b>${up}%</b> · Strikes <b>${d.strikes}/2</b></p></div>
+    </div>
+    <div class="steps">${st.map(([t,ok],i)=>`<span class="${d.status==='ended'&&i===2?'bad':ok?'done':''}">${t}</span>`).join('')}</div>
+    ${d.proof?`<h3>Latest proof vs. listing photo</h3><div class="cmp">
+      ${l.photos?`<figure><img src="${l.photos[0]}" alt="Listing photo"><figcaption class="small">Listing</figcaption></figure>`:''}
+      <figure><img src="${d.proof.url}" alt="Proof photo"><figcaption class="small">Check-in</figcaption></figure>
+      <p class="small" style="flex:1 1 160px">${d.proof.score==null?'Sample listing has no photos to compare.':`Same-item match: <b class="${d.proof.score>=MATCH?'ok':'no'}">${Math.round(d.proof.score*100)}%</b> (needs ${Math.round(MATCH*100)}%)`}</p></div>`:''}
+    <h3>Money</h3>
+    <div class="bar"><i style="width:${relPct}%;background:var(--g)"></i><i style="width:${refPct}%;background:var(--r)"></i></div>
+    <p class="small">Paid to seller <b>${money(d.released)}</b> of ${money(d.sellerCut)} · Refunded to advertiser <b>${money(d.refunded)}</b> · Checks passed ${d.checksPassed}/${d.checksTotal}</p>
+    <h3 style="margin-top:18px">QR scans, last 14 days</h3>
+    <div class="scans">${d.scans.length?d.scans.map(n=>`<i class="${n===0?'gap':''}" style="height:${Math.max(3,100*n/mx)}%" title="${n} scans"></i>`).join(''):'<span class="small muted" style="grid-column:1/-1">Scans show up once the sticker is on.</span>'}</div>
+    ${d.scans.slice(-3).length===3&&d.scans.slice(-3).every(n=>n===0)&&d.status==='active'?'<p class="small" style="color:var(--r)">No scans for 3 days. Flagged for review.</p>':''}
+   </div>
+   <div>
+    <div class="check">
+     ${d.status==='ended'?'<h3>This deal is over</h3><p>Nothing more is paid out. Any unpaid money went back to the advertiser.</p>':
+      p?`<h3>${d.status==='shipped'?'First proof photo':'Surprise check-in!'}</h3>
+       <p style="margin:0">Within <span class="timer" id="tmr"></span>, take a photo in the app that shows the <b>whole item</b> with the sticker on it, this code on screen, and your hand doing: <b>${p.g}</b>. It's compared to your listing photos.</p>
+       <p class="code">${p.code}</p>
+       <label for="ph" class="btn" style="display:inline-flex;margin:0">Take proof photo</label>
+       <input id="ph" type="file" accept="image/*" capture="environment" class="hide">
+       <p class="small muted">The real app opens the camera directly and blocks gallery uploads. Here you can pick any image.</p>
+       <button class="btn alt" id="letExp" style="margin-top:6px">Let the 10 minutes run out (test)</button>`
+      :`<h3>${d.status==='shipped'?'Sticker is in the mail':'All good for now'}</h3>
+       <p>${d.status==='shipped'?'When it arrives, stick it on the '+esc(l.spot.toLowerCase())+' and send the first proof to unlock 20%.':'The next check-in can come at any time. Keep the sticker on.'}</p>
+       <button class="btn" id="startCheck">${d.status==='shipped'?'Sticker arrived: start first proof':'Send a surprise check-in (test)'}</button>`}
+    </div>
+    ${d.status==='active'?`<h3 style="margin-top:18px">Try to cheat (test)</h3><div class="row">
+      <button class="btn warn" id="peel">Peel it off and stick it back</button>
+      <button class="btn alt" id="ff">Skip ahead 3 days</button></div>
+      <p class="small muted">See what happens when a seller removes the sticker between checks.</p>`:''}
+    <h3 style="margin-top:18px">Activity</h3>
+    <ul class="log">${d.log.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+   </div></div>`;
+  clearInterval(tick);
+  if(p){const t=$('#tmr');const run=()=>{const s=Math.max(0,Math.round((p.exp-Date.now())/1000));t.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s<=0){clearInterval(tick);expire(d)}};run();tick=setInterval(run,1000)}
+};
+const expire=d=>{if(!d.pending)return;d.pending=null;if(d.status==='shipped'){d.log.unshift('First proof window missed. A new one can be started.')}else strike(d,'missed the 10-minute check-in.');save();renderDeals()};
+$('#dealTabs').addEventListener('click',e=>{const id=e.target.dataset.d;if(id){S.cur=id;save();renderDeals()}});
+$('#deal').addEventListener('click',e=>{const d=S.deals.find(x=>x.id===S.cur);if(!d)return;const id=e.target.id;
+  if(id==='startCheck'){d.pending={code:rid(),g:GEST[Math.random()*GEST.length|0],exp:Date.now()+600000};d.log.unshift((d.status==='shipped'?'First proof':'Surprise check-in')+' requested.')}
+  else if(id==='letExp'){d.pending.exp=Date.now()-1;expire(d);return}
+  else if(id==='peel'){d.seal='void';d.log.unshift('Sticker was peeled. The security film now shows VOID and can\'t be hidden.');toast('The seal is broken. Re-sticking it won\'t hide it.')}
+  else if(id==='ff'){addScans(d,3);d.log.unshift('3 days passed. QR scans recorded: '+d.scans.slice(-3).join(', ')+'.')}
+  else return;save();renderDeals()});
+const MATCH=.68,REVIEW=.55;
+$('#deal').addEventListener('change',async e=>{if(e.target.id!=='ph'||!e.target.files[0])return;const d=S.deals.find(x=>x.id===S.cur);if(!d||!d.pending)return;
+  const late=Date.now()>d.pending.exp;d.pending=null;
+  let ph;try{ph=await processPhoto(e.target.files[0])}catch(err){toast('That file could not be read as a photo.');return}
+  const l=S.listings.find(x=>x.id===d.lid)||{};const score=l.fps?Math.max(...l.fps.map(f=>similar(f,ph.fp))):null;
+  d.proof={url:ph.url,score};
+  if(late){strike(d,'photo came in after the 10 minutes.')}
+  else if(score!=null&&score<REVIEW){strike(d,'the photo doesn\'t match the listed item ('+Math.round(score*100)+'% match). The sticker may be on something else.')}
+  else if(score!=null&&score<MATCH){d.log.unshift('Item match was unclear ('+Math.round(score*100)+'%). Sent to a person for review. No pay until it\'s cleared.')}
+  else if(d.seal==='void'){strike(d,'the photo shows the VOID pattern, so the sticker was removed.')}
+  else if(d.status==='shipped'){d.status='active';const amt=d.sellerCut*.2;d.released+=amt;addScans(d,1);d.log.unshift('First proof approved: sticker ID, code and hand sign all match. '+money(amt)+' released to seller.')}
+  else{d.checksPassed++;const amt=chunk(d);d.released+=amt;addScans(d,1);d.log.unshift('Check-in passed. '+money(amt)+' released to seller.');
+    if(d.checksPassed>=d.checksTotal){d.status='ended';d.log.unshift('Deal finished. Seller got paid in full.')}}
+  save();renderDeals();toast(d.log[0].slice(0,80))});
+
+
+/* home visuals */
+const HT=[['laptop','Lid center','Snag','On campus'],['phone','Case back middle','Nova AI','On the train'],['shoes','Side panel','Loadout Lab','At practice'],['shirt','Chest','Arcade Zone','At the gym']];
+$('#heroTiles').innerHTML=HT.map(([c,s,brand,where])=>{const [x,y,w,hh]=CATS[c].spots[s];
+  return `<div class="h-tile"><svg viewBox="0 0 400 300">${CATS[c].draw}<g transform="rotate(-5 ${x+w/2} ${y+hh/2})"><rect x="${x-6}" y="${y-4}" width="${w+12}" height="${hh+8}" rx="12" fill="#ffd23f" stroke="#16130f" stroke-width="2.5"/><text x="${x+w/2}" y="${y+hh/2+6}" text-anchor="middle" font-family="Rubik,Arial,sans-serif" font-weight="800" font-size="${Math.min(20,w/5.2)}" fill="#16130f">${esc(brand)}</text></g></svg><small>${where}</small></div>`}).join('');
+$('#qrA').innerHTML=qr('SL-7K2P');$('#qrB').innerHTML=qr('SL-7K2P');
+$('#catRow').innerHTML=Object.entries(CATS).map(([k,c])=>`<a class="h-cat" href="#sell" data-cat="${k}"><svg viewBox="0 0 400 300">${c.draw}</svg>${c.n}</a>`).join('');
+$('#catRow').addEventListener('click',e=>{const a=e.target.closest('.h-cat');if(a){$('#sCat').value=a.dataset.cat;sSpot=null;$('#sPrice')._auto=true}});
+
+/* router */
+const views=['home','browse','sell','deals','verify'];
+const route=()=>{const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'home';
+  views.forEach(x=>$('#v-'+x).classList.toggle('hide',x!==v));
+  document.querySelectorAll('nav a.nl').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
+  if(v==='browse')renderBrowse();if(v==='sell')renderMap();if(v==='deals')renderDeals();else clearInterval(tick);window.scrollTo(0,0)};
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
